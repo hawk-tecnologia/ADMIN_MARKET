@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN_MARKET - Sistema Inteligente para Minimarket</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="loader" class="loader-container">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <h1>ADMIN_MARKET</h1>
+            <p>Sistema Inteligente para Minimarket</p>
+            <span class="loading-text">Cargando sistema...</span>
+        </div>
+    </div>
+
+    <div class="app-container">
+        
+        <button id="mobile-toggle" class="mobile-toggle-btn">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-store logo-icon"></i>
+                <div class="logo-text">
+                    <h2>ADMIN_MARKET</h2>
+                    <span id="biz-nav-name">Mi Minimarket</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="#dashboard-sec" class="menu-item active" data-target="dashboard-section">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="#ventas-sec" class="menu-item" data-target="ventas-section">
+                    <i class="fas fa-shopping-cart"></i> Ventas del Día
+                </a>
+                <a href="#cierre-sec" class="menu-item" data-target="cierre-section">
+                    <i class="fas fa-cash-register"></i> Cierre de Caja
+                </a>
+                <a href="#config-sec" class="menu-item" data-target="config-section">
+                    <i class="fas fa-cogs"></i> Configuración
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="btn-nueva-jornada" class="btn btn-danger btn-block">
+                    <i class="fas fa-calendar-plus"></i> Nueva Jornada
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="main-header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="current-date-display"></p>
+                </div>
+                <div class="header-actions">
+                    <button id="btn-nueva-venta" class="btn btn-success btn-lg">
+                        <i class="fas fa-plus-circle"></i> Nueva Venta
+                    </button>
+                </div>
+            </header>
+
+            <section id="dashboard-section" class="app-section active">
+                <div class="stats-grid">
+                    <div class="stat-card revenue">
+                        <div class="card-icon"><i class="fas fa-money-bill-wave"></i></div>
+                        <div class="card-info">
+                            <h3>Total Vendido Hoy</h3>
+                            <p id="stat-total-hoy">S/ 0.00</p>
+                        </div>
+                    </div>
+                    <div class="stat-card sales-count">
+                        <div class="card-icon"><i class="fas fa-shopping-bag"></i></div>
+                        <div class="card-info">
+                            <h3>Número de Ventas</h3>
+                            <p id="stat-count-hoy">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card items-count">
+                        <div class="card-icon"><i class="fas fa-box"></i></div>
+                        <div class="card-info">
+                            <h3>Productos Vendidos</h3>
+                            <p id="stat-items-hoy">0 u.</p>
+                        </div>
+                    </div>
+                    <div class="stat-card cash-total">
+                        <div class="card-icon"><i class="fas fa-coins"></i></div>
+                        <div class="card-info">
+                            <h3>Total Efectivo</h3>
+                            <p id="stat-efectivo-hoy">S/ 0.00</p>
+                        </div>
+                    </div>
+                    <div class="stat-card plin-total">
+                        <div class="card-icon"><i class="fas fa-mobile-alt"></i></div>
+                        <div class="card-info">
+                            <h3>Total Plin</h3>
+                            <p id="stat-plin-hoy">S/ 0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-panels">
+                    <div class="panel main-panel">
+                        <div class="panel-header">
+                            <h2><i class="fas fa-history"></i> Actividad y Productos Más Vendidos (Top 5)</h2>
+                        </div>
+                        <div class="panel-body">
+                            <div class="top-products-container">
+                                <ul id="top-products-list" class="top-list">
+                                    </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ventas-section" class="app-section">
+                <div class="panel">
+                    <div class="panel-header table-controls">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="sales-search" placeholder="Buscar por producto, fecha, pago u observación...">
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="table-ventas">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Hora</th>
+                                    <th>Producto</th>
+                                    <th>Cant.</th>
+                                    <th>Precio</th>
+                                    <th>Total</th>
+                                    <th>Pago</th>
+                                    <th>Observación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-ventas">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="cierre-section" class="app-section">
+                <div class="cierre-actions-bar">
+                    <button id="btn-calc-cierre" class="btn btn-primary"><i class="fas fa-calculator"></i> Calcular / Actualizar Cierre</button>
+                    <button id="btn-print-cierre" class="btn btn-info"><i class="fas fa-print"></i> Imprimir Cierre</button>
+                    <button id="btn-pdf-cierre" class="btn btn-warning"><i class="fas fa-file-pdf"></i> Guardar PDF</button>
+                    <button id="btn-export-excel" class="btn btn-excel"><i class="fas fa-file-excel"></i> Exportar Excel</button>
+                    <button id="btn-export-json" class="btn btn-json"><i class="fas fa-file-code"></i> Exportar JSON</button>
+                </div>
+
+                <div class="cierre-grid">
+                    <div class="panel">
+                        <div class="panel-header"><h2>Productos Consolidados</h2></div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Cantidad Vendida</th>
+                                        <th>Total Recaudado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-cierre-productos">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel summary-panel">
+                        <div class="panel-header"><h2>Resumen del Día</h2></div>
+                        <div class="summary-list">
+                            <div class="summary-item">
+                                <span>Productos diferentes vendidos:</span>
+                                <strong id="sum-diff-prod">0</strong>
+                            </div>
+                            <div class="summary-item">
+                                <span>Cantidad total de unidades:</span>
+                                <strong id="sum-total-units">0</strong>
+                            </div>
+                            <div class="summary-item status-cash">
+                                <span>Total en Efectivo (💵):</span>
+                                <strong id="sum-total-cash">S/ 0.00</strong>
+                            </div>
+                            <div class="summary-item status-plin">
+                                <span>Total en Plin (📱):</span>
+                                <strong id="sum-total-plin">S/ 0.00</strong>
+                            </div>
+                            <div class="summary-item total-general">
+                                <span>Total General del Día:</span>
+                                <strong id="sum-total-general">S/ 0.00</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="config-section" class="app-section">
+                <div class="config-grid">
+                    <div class="panel">
+                        <div class="panel-header"><h2>Datos del Establecimiento</h2></div>
+                        <div class="panel-body">
+                            <form id="form-config" class="modern-form">
+                                <div class="form-group">
+                                    <label for="cfg-name">Nombre del Negocio *</label>
+                                    <input type="text" id="cfg-name" required value="Mi Minimarket">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cfg-address">Dirección</label>
+                                    <input type="text" id="cfg-address" value="Av. Principal 123">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cfg-phone">Teléfono</label>
+                                    <input type="text" id="cfg-phone" value="987654321">
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar Configuración</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header"><h2>Mantenimiento y Respaldo Externo</h2></div>
+                        <div class="panel-body backup-zone">
+                            <div class="backup-card">
+                                <h3>Herramientas Excel</h3>
+                                <div class="file-input-wrapper">
+                                    <button class="btn btn-outline-excel"><i class="fas fa-upload"></i> Importar desde Excel</button>
+                                    <input type="file" id="import-excel-file" accept=".xlsx, .xls">
+                                </div>
+                            </div>
+                            <div class="backup-card">
+                                <h3>Herramientas JSON</h3>
+                                <div class="file-input-wrapper">
+                                    <button class="btn btn-outline-json"><i class="fas fa-upload"></i> Importar Base Datos JSON</button>
+                                    <input type="file" id="import-json-file" accept=".json">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
