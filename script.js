@@ -3,7 +3,10 @@ document.addEventListener("DOMContentLoaded", () => {
     
     // --- ESTADO DE LA APLICACIÓN (LOCALSTORAGE) ---
     let ventas = JSON.parse(localStorage.getItem("AM_ventas")) || [];
+    
+    // MEJORA: El histórico ahora guarda objetos { producto: "Nombre", precio: 1.50 }
     let productosHistorico = JSON.parse(localStorage.getItem("AM_productos_historico")) || [];
+    
     let configuracion = JSON.parse(localStorage.getItem("AM_configuracion")) || {
         nombre: "Mi Minimarket",
         direccion: "Av. Principal 123",
@@ -200,12 +203,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 cantInput.addEventListener("input", calcularTotalSwal);
                 precInput.addEventListener("input", calcularTotalSwal);
 
+                // Autocompletado inteligente adaptado para manejar objetos (Nombre y Precio)
                 prodInput.addEventListener("input", () => {
                     const val = prodInput.value.toLowerCase().trim();
                     sugList.innerHTML = "";
                     if (!val) { sugList.style.display = "none"; return; }
 
-                    const filtrados = productosHistorico.filter(p => p.toLowerCase().includes(val));
+                    // Filtrado tolerante para estructura antigua (por si acaso quedan textos planos en LocalStorage)
+                    const filtrados = productosHistorico.filter(p => {
+                        const nombre = typeof p === 'object' ? p.producto : p;
+                        return nombre.toLowerCase().includes(val);
+                    });
+
                     if(filtrados.length === 0) {
                         sugList.style.display = "none";
                         return;
@@ -213,11 +222,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     sugList.style.display = "block";
                     filtrados.forEach(item => {
+                        const esObjeto = typeof item === 'object';
+                        const nombreProd = esObjeto ? item.producto : item;
+                        const precioProd = esObjeto ? item.precio : 0;
+
                         const div = document.createElement("div");
                         div.className = "suggestion-item";
-                        div.textContent = item;
+                        div.style.display = "flex";
+                        div.style.justifyContent = "space-between";
+                        div.innerHTML = `<span>${nombreProd}</span> <span style="color:var(--success); font-weight:bold;">${precioProd > 0 ? 'S/ ' + precioProd.toFixed(2) : ''}</span>`;
+                        
                         div.addEventListener("click", () => {
-                            prodInput.value = item;
+                            prodInput.value = nombreProd;
+                            if (precioProd > 0) {
+                                precInput.value = precioProd; // MEJORA: Asigna automáticamente el precio recordado
+                            }
+                            calcularTotalSwal(); // Recalcula el total de inmediato
                             sugList.style.display = "none";
                         });
                         sugList.appendChild(div);
@@ -261,12 +281,23 @@ document.addEventListener("DOMContentLoaded", () => {
                         hora: ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
                         ...datos
                     };
-                    // MODIFICACIÓN: unshift en lugar de push para agregarlo al inicio de la tabla
-                    ventas.unshift(nuevaVenta);
+                    ventas.unshift(nuevaVenta); // Se agrega de primero
                 }
 
-                if (!productosHistorico.includes(datos.producto)) {
-                    productosHistorico.push(datos.producto);
+                // MEJORA: Guardamos o actualizamos tanto el nombre como el precio en el histórico
+                const indiceExistente = productosHistorico.findIndex(p => {
+                    const nombre = typeof p === 'object' ? p.producto : p;
+                    return nombre.toLowerCase() === datos.producto.toLowerCase();
+                });
+
+                const nuevoRegistroHistorico = { producto: datos.producto, precio: datos.precio };
+
+                if (indiceExistente !== -1) {
+                    // Si ya existía, actualizamos su precio por si cambió
+                    productosHistorico[indiceExistente] = nuevoRegistroHistorico;
+                } else {
+                    // Si es totalmente nuevo, lo agregamos al registro inteligente
+                    productosHistorico.push(nuevoRegistroHistorico);
                 }
 
                 guardarDatos();
@@ -551,9 +582,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     observacion: r.Notas || ''
                 }));
 
-                ventas = [...importadas, ...ventas]; // Las importadas también se apilan al comienzo
+                ventas = [...importadas, ...ventas];
                 importadas.forEach(i => {
-                    if(!productosHistorico.includes(i.producto)) productosHistorico.push(i.producto);
+                    const existe = productosHistorico.some(p => {
+                        const nombre = typeof p === 'object' ? p.producto : p;
+                        return nombre.toLowerCase() === i.producto.toLowerCase();
+                    });
+                    if(!existe) {
+                        productosHistorico.push({ producto: i.producto, precio: i.precio });
+                    }
                 });
 
                 guardarDatos();
@@ -566,7 +603,7 @@ document.addEventListener("DOMContentLoaded", () => {
         reader.readAsArrayBuffer(file);
     });
 
-    // --- MODIFICACIÓN: DISEÑO ANGOSTO Y COMPACTO ESTILO BOLETA TÉRMICA REAL (58mm/80mm) ---
+    // --- DISEÑO ANGOSTO Y COMPACTO ESTILO BOLETA TÉRMICA REAL (58mm/80mm) ---
     function generarContenidoReporteEstructurado() {
         let itemsHTML = "";
         productosConsolidadosGlobal.forEach(p => {
@@ -650,11 +687,10 @@ document.addEventListener("DOMContentLoaded", () => {
         printWindow.document.close();
     });
 
-    // --- MODIFICACIÓN: DISEÑO DE PDF ADAPTADO A FORMATO TICKET ROLL (Ancho de Ticketera) ---
+    // --- DISEÑO DE PDF ADAPTADO A FORMATO TICKET ROLL ---
     btnPdfCierre.addEventListener("click", () => {
         const { jsPDF } = window.jspdf;
         
-        // Creamos un PDF a la medida de un rollo continuo (80mm de ancho x altura variable según ítems)
         const anchoTicketMm = 80;
         const altoEstimadoMm = 110 + (productosConsolidadosGlobal.length * 8); 
         
@@ -683,7 +719,6 @@ document.addEventListener("DOMContentLoaded", () => {
         doc.text(`Fecha: ${new Date().toLocaleString('es-PE')}`, 40, 31, { align: "center" });
         doc.text("----------------------------------", 40, 35, { align: "center" });
 
-        // Encabezados Tabla
         doc.setFont("courier", "bold");
         doc.setFontSize(8);
         doc.text("ARTICULO", 5, 39);
@@ -695,7 +730,6 @@ document.addEventListener("DOMContentLoaded", () => {
         doc.setFont("courier", "normal");
         
         productosConsolidadosGlobal.forEach(p => {
-            // Cortar texto si es muy largo para que no se superponga
             let prodName = p.producto.substring(0, 18);
             doc.text(prodName, 5, currentY);
             doc.text(p.cantidad.toString(), 52, currentY);
@@ -707,7 +741,6 @@ document.addEventListener("DOMContentLoaded", () => {
         doc.text("----------------------------------", 40, currentY, { align: "center" });
         currentY += 5;
 
-        // Totales finales
         const totalG = document.getElementById("sum-total-general").textContent;
         const totalCash = document.getElementById("sum-total-cash").textContent;
         const totalPlin = document.getElementById("sum-total-plin").textContent;
